@@ -35,6 +35,12 @@ namespace
 boost
     {
     namespace
+    json
+        {
+        class value;
+        }
+
+    namespace
     exception_detail
         {
         template <class T>
@@ -177,9 +183,20 @@ boost
         struct type_info_;
 
         struct
+        error_info_visitor
+            {
+            virtual void operator()(std::string const &, json::value const & ) = 0;
+
+            virtual ~error_info_visitor() BOOST_NOEXCEPT_OR_NOTHROW
+                {
+                }
+            };
+
+        struct
         error_info_container
             {
             virtual char const * diagnostic_information( char const * ) const = 0;
+            virtual void diagnostic_information( error_info_visitor & ) const = 0;
             virtual shared_ptr<error_info_base> get( type_info_ const & ) const = 0;
             virtual void set( shared_ptr<error_info_base> const &, type_info_ const & ) = 0;
             virtual void add_ref() const = 0;
@@ -224,6 +241,7 @@ boost
         struct set_info_rv<throw_column>;
 
         char const * get_diagnostic_information( exception const &, char const * );
+        void get_diagnostic_information( exception const &, exception_detail::error_info_visitor & );
 
         void copy_boost_exception( exception *, exception const * );
 
@@ -305,6 +323,7 @@ boost
         friend E const & exception_detail::set_info( E const &, error_info<Tag,T> const & );
 
         friend char const * exception_detail::get_diagnostic_information( exception const &, char const * );
+        friend void exception_detail::get_diagnostic_information( exception const &, exception_detail::error_info_visitor & );
 
         friend boost::source_location exception_detail::get_exception_throw_location( exception const & );
 
